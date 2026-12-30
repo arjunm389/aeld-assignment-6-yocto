@@ -1,9 +1,13 @@
 name: assignment-test
 on:
-    workflow_dispatch:
+    push:
+        tags-ignore:
+            - '*'
+        branches:
+            - '*'
 jobs:
       full-test:
-        runs-on: ubuntu-latest
+        runs-on: self-hosted
         steps:
           - uses: actions/checkout@v7
             with:
@@ -25,7 +29,7 @@ jobs:
           - name: Run build
             timeout-minutes: 600
             run: |
-              docker_args=()
+              docker_args=(-e BB_NUMBER_THREADS=4 -e "PARALLEL_MAKE=-j 4")
 
               if [[ -n "${DL_DIR:-}" ]]; then
                 echo "Using DL_DIR=${DL_DIR}"
